@@ -110,7 +110,11 @@ el.addEventListener('change', e => {
   if (/^p\d$/.test(t.name)) { const i = +t.name[1]; s.personen[i] = t.value; teken(); $(`[name=p${i}]:checked`).focus(); }
   if (t.name === 'plaats') { s.plaats = t.value; zijkant(); $('#fout').hidden = true; }
 });
-el.addEventListener('input', e => { if (e.target.name === 'email' && e.target.form.id === 'form') s.email = e.target.value.trim(); });
+el.addEventListener('input', e => {
+  if (e.target.name !== 'email') return;
+  if (e.target.form.id === 'form') s.email = e.target.value.trim();
+  if (goed(e.target.value.trim())) { e.target.classList.remove('ongeldig'); e.target.removeAttribute('aria-invalid'); $('#fout').hidden = true; }
+});
 el.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if ('erbij' in d) { s.personen.push('test'); teken(); $(`[name=p${s.personen.length - 1}]:checked`).focus(); }
