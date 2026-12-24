@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://philippinckaers.github.io/schurftkliniek-site/sitemap.xml
+Sitemap: https://schurftkliniek.nl/sitemap.xml
