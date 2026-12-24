@@ -92,7 +92,7 @@ ${melding}<div class="knoppen"><button class="knop" type="button" data-naar="4">
 <div class="uitkomst"><h3>De GGD</h3><p>Voor vragen, of als er meer mensen in je huis of op school jeuk hebben. <a href="https://www.ggd.nl/" rel="noopener">Zoek je GGD</a></p></div>
 <div class="uitkomst"><h3>Thuisarts</h3><p>Hier lees je hoe je jezelf en je huisgenoten behandelt. <a href="https://www.thuisarts.nl/schurft" rel="noopener">Naar Thuisarts</a></p></div>
 ${SK.mailAan ? `<form id="mailform" class="vak" novalidate style="margin-top:1.6rem"><h2>Mail me als jullie opengaan</h2><label>E-mailadres<input name="email" type="email" autocomplete="email" value="${esc(s.email)}"></label><label class="vinkje"><input type="checkbox" name="ok"><span>Bewaar mijn mailadres en stuur me één mail als de kliniek opengaat. <a href="${basis}privacybeleid/#mail" target="_blank">Lees hoe we ermee omgaan</a></span></label>${melding}<p style="margin:1.1rem 0 0"><button class="knop" type="submit">Mail me</button></p></form>` : ''}
-<p class="knoppen"><a class="knop${SK.mailAan ? ' rand' : ''}" href="${basis}schurft-herkennen/">Kijk je huid na</a><a href="${basis}wasinstructies/">Wasinstructies</a></p>`,
+<p><a href="${basis}wasinstructies/">Wasinstructies</a></p>`,
 };
 
 function zijkant() {
