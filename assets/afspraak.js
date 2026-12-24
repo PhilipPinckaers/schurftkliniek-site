@@ -17,6 +17,8 @@ const s = {
 };
 const vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
 const einde = new Date(vandaag); einde.setDate(einde.getDate() + 42);
+/* Zelfde lijst als DICHT in dienst/meting.py. */
+const DICHT = ['12-25', '12-26', '01-01'];
 const twee = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${twee(d.getMonth() + 1)}-${twee(d.getDate())}`;
 const lang = d => d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -63,7 +65,7 @@ ${s.personen.length < 6 ? '<button class="knop rand" type="button" data-erbij>No
     const vorige = m > vandaag, volgende = new Date(m.getFullYear(), m.getMonth() + 1, 1) <= einde;
     let dagen = '';
     for (let i = 1; i <= aantal; i++) {
-      const d = new Date(m.getFullYear(), m.getMonth(), i), mag = d > vandaag && d <= einde;
+      const d = new Date(m.getFullYear(), m.getMonth(), i), mag = d > vandaag && d <= einde && !DICHT.includes(iso(d).slice(5));
       dagen += `<button type="button" data-dag="${iso(d)}" ${mag ? '' : 'disabled'} aria-pressed="${!!s.dag && iso(s.dag) === iso(d)}" aria-label="${lang(d)}">${i}</button>`;
     }
     const deel = (kop, a, b) => `<h3>${kop}</h3><div class="tijden">${tijden.filter(y => +y.slice(0, 2) >= a && +y.slice(0, 2) < b).map(y => `<button type="button" data-tijd="${y}" aria-pressed="${y === s.tijd}">${y}</button>`).join('')}</div>`;
