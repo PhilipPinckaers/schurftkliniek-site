@@ -21,7 +21,8 @@ const proef = zoekdeel.get('proef') === '1' || navigator.webdriver ? 1 : 0;
 const geteld = new Set();
 function tel(stap, extra = {}) {
   if (!SK.meting || geteld.has(stap)) return; geteld.add(stap);
-  try { fetch(SK.meting, { method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', body: JSON.stringify({ stap, bron: herkomst, proef, ...extra }) }).catch(() => {}); } catch { /* tellen mag nooit iets kapotmaken */ }
+  // strict-origin en niet no-referrer: anders stuurt de browser 'Origin: null' en weigert de teller de tel.
+  try { fetch(SK.meting, { method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit', referrerPolicy: 'strict-origin', body: JSON.stringify({ stap, bron: herkomst, proef, ...extra }) }).catch(() => {}); } catch { /* tellen mag nooit iets kapotmaken */ }
 }
 if (vanBuiten && !zoekdeel.has('b')) tel('landing');
 document.addEventListener('click', e => {
