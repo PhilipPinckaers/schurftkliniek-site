@@ -112,3 +112,11 @@ if (zr && zq) {
       : `<p>Niets gevonden over “${esc(zq)}”. Probeer een ander woord, of kijk bij de <a href="${basis}feiten-over-schurft/">feiten over schurft</a>.</p>`;
   });
 }
+
+/* Vergelijkingstabel: op de telefoon staat de kolomkop bij elke cel. */
+document.querySelectorAll('.drie').forEach(t => { const k = [...t.querySelectorAll('thead th')].map(x => x.textContent); t.querySelectorAll('tbody tr').forEach(r => r.querySelectorAll('td').forEach((c, i) => { c.dataset.bij = k[i + 1]; })); });
+
+/* plak.weg: de vaste knop verdwijnt zolang dezelfde knop al in beeld staat. */
+{ const plak = document.querySelector('.plak'), in_beeld = new Set();
+  if (plak && 'IntersectionObserver' in window) { const o = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? in_beeld.add(e.target) : in_beeld.delete(e.target)); plak.classList.toggle('weg', in_beeld.size > 0); }, { rootMargin: '0px 0px -20px' });
+    document.querySelectorAll('main a.knop[href*="afspraak"], main .koop-form .knop').forEach(k => o.observe(k)); } }
