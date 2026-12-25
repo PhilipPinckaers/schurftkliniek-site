@@ -67,7 +67,7 @@ alle('[data-koop]').forEach(b => b.addEventListener('click', () => {
 }));
 $('.koop-form')?.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
-  erbij(f.dataset.product + (f.optie ? '|' + f.optie.value : ''), Math.max(1, +f.aantal.value || 1)); gelukt($('button', f));
+  erbij(f.dataset.product + (f.optie ? '|' + f.optie.value : ''), Math.max(1, +f.aantal.value || 1)); gelukt(e.submitter || $('[type=submit]', f));
 });
 const regels = () => Object.entries(mand).map(([id, n]) => { const [s, o] = id.split('|'), p = SK.producten.find(x => x.slug === s); return p && { id, n, p, o }; }).filter(Boolean);
 const som = r => r.reduce((a, x) => a + x.n * x.p.prijs, 0);
@@ -120,3 +120,8 @@ document.querySelectorAll('.drie').forEach(t => { const k = [...t.querySelectorA
 { const plak = document.querySelector('.plak'), in_beeld = new Set();
   if (plak && 'IntersectionObserver' in window) { const o = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? in_beeld.add(e.target) : in_beeld.delete(e.target)); plak.classList.toggle('weg', in_beeld.size > 0); }, { rootMargin: '0px 0px -20px' });
     document.querySelectorAll('main a.knop[href*="afspraak"], main .koop-form .knop').forEach(k => o.observe(k)); } }
+
+/* stapper: min en plus naast het aantal. Zonder script blijft het gewone veld staan. */
+document.querySelectorAll('.koop-form [name=aantal]').forEach(i => { const d = document.createElement('span'); d.className = 'stapper'; i.before(d);
+  const k = (t, n, stap) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', n); b.addEventListener('click', () => { i.value = Math.min(+i.max, Math.max(+i.min, (+i.value || 1) + stap)); }); return b; };
+  d.append(k('−', 'Eén minder', -1), i, k('+', 'Eén meer', 1)); });
