@@ -3,7 +3,7 @@
    Alleen de stap wordt geteld (tel() in app.js), zonder mailadres of kenmerk van de bezoeker. */
 (() => {
 const el = $('#afspraak'), zij = $('#keuze'), P = SK.prijzen;
-const TEST = 'Schurfttest met dermatoscoop', MIN = 20;
+const TEST = 'Dermatoscopisch onderzoek op schurft', MIN = 20;
 const STEDEN = [...SK.locaties, { slug: 'anders', naam: 'Een andere stad' }];
 const q = zoekdeel;
 const s = {
@@ -44,13 +44,13 @@ const terug = n => `<button class="tekstknop" type="button" data-naar="${n}">Ter
 const melding = '<p class="fout" id="fout" role="alert" hidden></p>';
 
 const S = {
-  1: () => `<h1>Wie wil je laten testen?</h1><p>We bekijken je huid met een dermatoscoop, een soort vergrootglas. Dat duurt ${MIN} minuten per persoon.</p>
-${regels().map((r, i) => `<div class="persoon"><p class="regel"><span><b>Persoon ${i + 1}</b><br>${r[0]}</span><strong>${euro(r[1])}</strong></p>${i && i === s.personen - 1 ? `<button class="tekstknop" type="button" data-weg>Persoon ${i + 1} weghalen</button>` : ''}</div>`).join('')}
-${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Nog iemand erbij</button>' : '<p>Je kunt tot zes mensen tegelijk opgeven.</p>'}
-<p class="let-op" style="margin-top:1.4rem">Ben je kort geleden behandeld tegen schurft? Wacht dan met testen. Het duurt meestal ongeveer vier weken tot alle plekjes weg zijn.</p>
+  1: () => `<h1>Voor hoeveel personen?</h1><p>Het dermatoscopisch onderzoek duurt ${MIN} minuten per persoon.</p>
+${regels().map((r, i) => `<div class="persoon"><p class="regel"><span><b>Persoon ${i + 1}</b><br>${r[0]}</span><strong>${euro(r[1])}</strong></p>${i && i === s.personen - 1 ? `<button class="tekstknop" type="button" data-weg>Persoon ${i + 1} verwijderen</button>` : ''}</div>`).join('')}
+${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon toevoegen</button>' : '<p>Je kunt maximaal zes personen aanmelden.</p>'}
+<p class="let-op" style="margin-top:1.4rem">Kort na een behandeling tegen schurft is onderzoek weinig zinvol. Het duurt meestal ongeveer vier weken tot de huidafwijkingen verdwenen zijn.</p>
 <div class="knoppen"><button class="knop" type="button" data-naar="2">Kies je stad</button></div>`,
 
-  2: () => `<h1>In welke stad wil je getest worden?</h1><fieldset style="display:block">${STEDEN.map(l => `<label class="optie"><input type="radio" name="plaats" value="${l.slug}" ${l.slug === s.plaats ? 'checked' : ''}><span><b>${l.naam}</b></span></label>`).join('')}</fieldset>${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">Kies een dag</button>${terug(1)}</div>`,
+  2: () => `<h1>Kies een stad</h1><fieldset style="display:block">${STEDEN.map(l => `<label class="optie"><input type="radio" name="plaats" value="${l.slug}" ${l.slug === s.plaats ? 'checked' : ''}><span><b>${l.naam}</b></span></label>`).join('')}</fieldset>${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">Kies een dag</button>${terug(1)}</div>`,
 
   3: () => {
     const begin = s.dag || new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + 1);
@@ -63,16 +63,16 @@ ${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Nog ieman
       dagen += `<button type="button" data-dag="${iso(d)}" ${mag ? '' : 'disabled'} aria-pressed="${!!s.dag && iso(s.dag) === iso(d)}" aria-label="${lang(d)}">${i}</button>`;
     }
     const deel = (kop, a, b) => `<h3>${kop}</h3><div class="tijden">${tijden.filter(y => +y.slice(0, 2) >= a && +y.slice(0, 2) < b).map(y => `<button type="button" data-tijd="${y}" aria-pressed="${y === s.tijd}">${y}</button>`).join('')}</div>`;
-    return `<h1>Wanneer komt het je uit?</h1><p>Kies de dag en de tijd die jou het best uitkomen.</p>
+    return `<h1>Kies een dag en een tijd</h1>
 <div class="maand"><button type="button" data-maand="-1" aria-label="Vorige maand" ${vorige ? '' : 'disabled'}>‹</button><h2>${m.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}</h2><button type="button" data-maand="1" aria-label="Volgende maand" ${volgende ? '' : 'disabled'}>›</button></div>
 <div class="kalender">${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map(d => `<span>${d}</span>`).join('')}${'<i></i>'.repeat(leeg)}${dagen}</div>
 <div id="tijden" style="margin-top:1.4rem">${s.dag ? `<h2>${lang(s.dag)}</h2>${deel('Ochtend', 0, 12)}${deel('Middag', 12, 17)}${deel('Avond', 17, 24)}` : '<p>Kies een dag, dan zie je de tijden.</p>'}</div>
 ${melding}<div class="knoppen"><button class="knop" type="button" data-naar="4">Verder</button>${terug(2)}</div>`;
   },
 
-  4: () => `<h1>Wat is je mailadres?</h1>
+  4: () => `<h1>Vul je e-mailadres in</h1>
 <form id="form" novalidate><label>E-mailadres<input name="email" type="email" autocomplete="email" inputmode="email" value="${esc(s.email)}" aria-describedby="fout"></label>${melding}
-<p class="klein" style="margin-top:.6rem">Je mailadres blijft in je browser. We bewaren het niet.</p>
+<p class="klein" style="margin-top:.6rem">Je e-mailadres blijft in je browser en wordt niet bewaard.</p>
 <div class="overzicht" style="margin-top:1.4rem">
 <div><h2>Test <button class="tekstknop" type="button" data-naar="1">Wijzig</button></h2>${regels().map((r, i) => `<p class="regel"><span>Persoon ${i + 1}: ${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}</div>
 <div><h2>Stad <button class="tekstknop" type="button" data-naar="2">Wijzig</button></h2><p>${plaats()}</p></div>
@@ -80,7 +80,7 @@ ${melding}<div class="knoppen"><button class="knop" type="button" data-naar="4">
 <div><p class="totaal" style="padding:0"><span>Totaal</span><span>${euro(totaal())}</span></p></div></div>
 <div class="knoppen"><button class="knop" type="submit">Betalen</button>${terug(3)}</div></form>`,
 
-  5: () => `<div class="niet-gemaakt"><h1>We zijn nog niet open</h1><p><b>Je hebt geen afspraak en je hebt niets betaald.</b> Je hoeft ook niets af te zeggen.</p><p>Sorry. We willen deze kliniek beginnen en wilden eerst weten of mensen hier echt een afspraak zouden maken. Dat weten we nu een beetje beter, dankzij jou. Je mailadres hebben we niet bewaard.</p></div>
+  5: () => `<div class="niet-gemaakt"><h1>We zijn nog niet open</h1><p><b>Je hebt geen afspraak en je hebt niets betaald.</b> Afzeggen is niet nodig.</p><p>We onderzoeken of er behoefte is aan deze kliniek. Je e-mailadres is niet bewaard. Onze excuses voor het ongemak.</p></div>
 <h2>Hier kun je vandaag terecht</h2>
 <div class="uitkomst"><h3>Je huisarts</h3><p>Bel en zeg dat je aan schurft denkt. Je huisarts kijkt naar je huid en kan meestal zeggen of het schurft is. Je betaalt geen eigen risico voor het bezoek.</p></div>
 <div class="uitkomst"><h3>De GGD</h3><p>Voor vragen, of als er meer mensen in je huis of op school jeuk hebben. <a href="https://www.ggd.nl/" rel="noopener">Zoek je GGD</a></p></div>
@@ -135,7 +135,7 @@ el.addEventListener('click', e => {
 });
 el.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, i = f.elements.email, m = i.value.trim();
-  if (!goed(m)) { i.classList.add('ongeldig'); i.setAttribute('aria-invalid', true); fout('Dit mailadres klopt niet.'); i.focus(); return; }
+  if (!goed(m)) { i.classList.add('ongeldig'); i.setAttribute('aria-invalid', true); fout('Dit e-mailadres klopt niet.'); i.focus(); return; }
   if (f.id === 'form') {
     s.email = m;
     if (!s.plaats) return naar(2); if (!s.dag || !s.tijd) return naar(3);
