@@ -4,7 +4,7 @@
 (() => {
 const el = $('#afspraak'), zij = $('#keuze'), P = SK.prijzen;
 const TEST = 'Dermatoscopisch onderzoek op schurft', MIN = 20;
-const STEDEN = [...SK.locaties, { slug: 'anders', naam: 'Een andere stad' }];
+const STEDEN = [...SK.locaties, { slug: 'anders', naam: 'Andere stad' }];
 const q = zoekdeel;
 const s = {
   stap: 1, verst: 1, personen: 1,
@@ -44,13 +44,13 @@ const terug = n => `<button class="tekstknop" type="button" data-naar="${n}">Ter
 const melding = '<p class="fout" id="fout" role="alert" hidden></p>';
 
 const S = {
-  1: () => `<h1>Voor hoeveel personen?</h1><p>Het dermatoscopisch onderzoek duurt ${MIN} minuten per persoon.</p>
+  1: () => `<h1>Voor hoeveel personen?</h1><p>Het dermatoscopisch onderzoek duurt ${MIN} minuten en kost ${euro(P.test)} per persoon.</p>
 ${regels().map((r, i) => `<div class="persoon"><p class="regel"><span><b>Persoon ${i + 1}</b><br>${r[0]}</span><strong>${euro(r[1])}</strong></p>${i && i === s.personen - 1 ? `<button class="tekstknop" type="button" data-weg>Persoon ${i + 1} verwijderen</button>` : ''}</div>`).join('')}
-${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon toevoegen</button>' : '<p>Je kunt maximaal zes personen aanmelden.</p>'}
-<p class="let-op" style="margin-top:1.4rem">Kort na een behandeling tegen schurft is onderzoek weinig zinvol. Het duurt meestal ongeveer vier weken tot de huidafwijkingen verdwenen zijn.</p>
-<div class="knoppen"><button class="knop" type="button" data-naar="2">Kies je stad</button></div>`,
+${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon toevoegen</button>' : '<p>U kunt maximaal zes personen aanmelden.</p>'}
+<p class="let-op" style="margin-top:1.4rem">Onderzoek in de eerste vier weken na een behandeling tegen schurft is weinig zinvol. De huidafwijkingen zijn dan vaak nog zichtbaar. Neem contact op met uw huisarts als er na de laatste behandeling nieuwe plekjes ontstaan, als de jeuk na twee weken weer erger wordt of als de jeuk na vier weken niet over is.</p><p class="let-op">Onderzoek in de kliniek is niet mogelijk bij dikke korsten op de huid, een verminderde afweer, koorts, een ontstoken huid of een kind jonger dan twee jaar. Neem in die gevallen contact op met uw huisarts. Kinderen tot 18 jaar komen met een ouder of een andere volwassene.</p>
+<div class="knoppen"><button class="knop" type="button" data-naar="2">Verder</button></div>`,
 
-  2: () => `<h1>Kies een stad</h1><fieldset style="display:block">${STEDEN.map(l => `<label class="optie"><input type="radio" name="plaats" value="${l.slug}" ${l.slug === s.plaats ? 'checked' : ''}><span><b>${l.naam}</b></span></label>`).join('')}</fieldset>${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">Kies een dag</button>${terug(1)}</div>`,
+  2: () => `<h1>Kies een stad</h1><fieldset style="display:block">${STEDEN.map(l => `<label class="optie"><input type="radio" name="plaats" value="${l.slug}" ${l.slug === s.plaats ? 'checked' : ''}><span><b>${l.naam}</b></span></label>`).join('')}</fieldset>${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">Verder</button>${terug(1)}</div>`,
 
   3: () => {
     const begin = s.dag || new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + 1);
@@ -66,32 +66,32 @@ ${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon t
     return `<h1>Kies een dag en een tijd</h1>
 <div class="maand"><button type="button" data-maand="-1" aria-label="Vorige maand" ${vorige ? '' : 'disabled'}>‹</button><h2>${m.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}</h2><button type="button" data-maand="1" aria-label="Volgende maand" ${volgende ? '' : 'disabled'}>›</button></div>
 <div class="kalender">${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map(d => `<span>${d}</span>`).join('')}${'<i></i>'.repeat(leeg)}${dagen}</div>
-<div id="tijden" style="margin-top:1.4rem">${s.dag ? `<h2>${lang(s.dag)}</h2>${deel('Ochtend', 0, 12)}${deel('Middag', 12, 17)}${deel('Avond', 17, 24)}` : '<p>Kies een dag, dan zie je de tijden.</p>'}</div>
+<div id="tijden" style="margin-top:1.4rem">${s.dag ? `<h2>${lang(s.dag)}</h2>${deel('Ochtend', 0, 12)}${deel('Middag', 12, 17)}${deel('Avond', 17, 24)}` : '<p>Kies eerst een dag. Daarna ziet u de tijden.</p>'}</div>
 ${melding}<div class="knoppen"><button class="knop" type="button" data-naar="4">Verder</button>${terug(2)}</div>`;
   },
 
-  4: () => `<h1>Vul je e-mailadres in</h1>
+  4: () => `<h1>Vul uw e-mailadres in</h1>
 <form id="form" novalidate><label>E-mailadres<input name="email" type="email" autocomplete="email" inputmode="email" value="${esc(s.email)}" aria-describedby="fout"></label>${melding}
-<p class="klein" style="margin-top:.6rem">Je e-mailadres blijft in je browser en wordt niet bewaard.</p>
+<p class="klein" style="margin-top:.6rem">Uw e-mailadres blijft in uw browser en wordt niet bewaard.</p>
 <div class="overzicht" style="margin-top:1.4rem">
-<div><h2>Test <button class="tekstknop" type="button" data-naar="1">Wijzig</button></h2>${regels().map((r, i) => `<p class="regel"><span>Persoon ${i + 1}: ${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}</div>
-<div><h2>Stad <button class="tekstknop" type="button" data-naar="2">Wijzig</button></h2><p>${plaats()}</p></div>
-<div><h2>Dag en tijd <button class="tekstknop" type="button" data-naar="3">Wijzig</button></h2><p>${lang(s.dag)}, ${s.tijd}<br>${duur()} minuten</p></div>
+<div><h2>Onderzoek <button class="tekstknop" type="button" data-naar="1">Wijzigen</button></h2>${regels().map((r, i) => `<p class="regel"><span>Persoon ${i + 1}: ${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}</div>
+<div><h2>Stad <button class="tekstknop" type="button" data-naar="2">Wijzigen</button></h2><p>${plaats()}</p></div>
+<div><h2>Dag en tijd <button class="tekstknop" type="button" data-naar="3">Wijzigen</button></h2><p>${lang(s.dag)}, ${s.tijd}<br>${duur()} minuten</p></div>
 <div><p class="totaal" style="padding:0"><span>Totaal</span><span>${euro(totaal())}</span></p></div></div>
 <div class="knoppen"><button class="knop" type="submit">Betalen</button>${terug(3)}</div></form>`,
 
-  5: () => `<div class="niet-gemaakt"><h1>We zijn nog niet open</h1><p><b>Je hebt geen afspraak en je hebt niets betaald.</b> Afzeggen is niet nodig.</p><p>We onderzoeken of er behoefte is aan deze kliniek. Je e-mailadres is niet bewaard. Onze excuses voor het ongemak.</p></div>
-<h2>Hier kun je vandaag terecht</h2>
-<div class="uitkomst"><h3>Je huisarts</h3><p>Bel en zeg dat je aan schurft denkt. Je huisarts kijkt naar je huid en kan meestal zeggen of het schurft is. Je betaalt geen eigen risico voor het bezoek.</p></div>
-<div class="uitkomst"><h3>De GGD</h3><p>Voor vragen, of als er meer mensen in je huis of op school jeuk hebben. <a href="https://www.ggd.nl/" rel="noopener">Zoek je GGD</a></p></div>
-<div class="uitkomst"><h3>Thuisarts</h3><p>Hier lees je hoe je jezelf en je huisgenoten behandelt. <a href="https://www.thuisarts.nl/schurft" rel="noopener">Naar Thuisarts</a></p></div>
-${SK.mailAan ? `<form id="mailform" class="vak" novalidate style="margin-top:1.6rem"><h2>Mail me als jullie opengaan</h2><label>E-mailadres<input name="email" type="email" autocomplete="email" value="${esc(s.email)}"></label><label class="vinkje"><input type="checkbox" name="ok"><span>Bewaar mijn mailadres en stuur me één mail als de kliniek opengaat. <a href="${basis}privacybeleid/#mail" target="_blank">Lees hoe we ermee omgaan</a></span></label>${melding}<p style="margin:1.1rem 0 0"><button class="knop" type="submit">Mail me</button></p></form>` : ''}
-<p><a href="${basis}wasinstructies/">Wasinstructies</a></p>`,
+  5: () => `<div class="niet-gemaakt"><h1>De kliniek is nog niet open</h1><p><b>U hebt geen afspraak en u hebt niets betaald.</b> Annuleren is niet nodig.</p><p>Wij onderzoeken of er behoefte is aan deze kliniek. Uw e-mailadres is niet bewaard. Onze excuses voor het ongemak.</p></div>
+<h2>Waar kunt u wel terecht?</h2>
+<div class="uitkomst"><h3>Uw huisarts</h3><p>Neem bij klachten die passen bij schurft contact op met uw huisarts. De huisarts bekijkt de huid en kan daarna meestal zeggen of het schurft is. Voor het bezoek betaalt u geen eigen risico.</p></div>
+<div class="uitkomst"><h3>De GGD</h3><p>De GGD beantwoordt vragen over schurft en adviseert als meerdere mensen in een groep schurft hebben, bijvoorbeeld in een studentenhuis. <a href="https://www.ggd.nl/" rel="noopener">Zoek uw GGD</a></p></div>
+<div class="uitkomst"><h3>Thuisarts</h3><p>Informatie over schurft en de behandeling. <a href="https://www.thuisarts.nl/schurft" rel="noopener">Schurft op Thuisarts</a></p></div>
+${SK.mailAan ? `<form id="mailform" class="vak" novalidate style="margin-top:1.6rem"><h2>Bericht bij opening</h2><label>E-mailadres<input name="email" type="email" autocomplete="email" value="${esc(s.email)}"></label><label class="vinkje"><input type="checkbox" name="ok"><span>Bewaar mijn e-mailadres en stuur één bericht als de kliniek opengaat. <a href="${basis}privacybeleid/#mail" target="_blank">Privacybeleid</a></span></label>${melding}<p style="margin:1.1rem 0 0"><button class="knop" type="submit">Verzenden</button></p></form>` : ''}
+<p><a href="${basis}wasinstructies/">Wasinstructies bij schurft</a></p>`,
 };
 
 function zijkant() {
   zij.hidden = s.stap >= 4;
-  zij.innerHTML = `<h2>Jouw keuze</h2>${regels().map(r => `<p class="regel"><span>${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}${s.plaats ? `<p>${plaats()}</p>` : ''}<p>${s.dag ? lang(s.dag) + (s.tijd ? `, ${s.tijd}` : '') : duur() + ' minuten'}</p><p class="totaal" style="margin:0"><span>Totaal</span><span>${euro(totaal())}</span></p>`;
+  zij.innerHTML = `<h2>Uw keuze</h2>${regels().map(r => `<p class="regel"><span>${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}${s.plaats ? `<p>${plaats()}</p>` : ''}<p>${s.dag ? lang(s.dag) + (s.tijd ? `, ${s.tijd}` : '') : duur() + ' minuten'}</p><p class="totaal" style="margin:0"><span>Totaal</span><span>${euro(totaal())}</span></p>`;
 }
 function teken() {
   el.innerHTML = S[s.stap](); zijkant();
@@ -126,7 +126,7 @@ el.addEventListener('click', e => {
     if (n > s.stap) {
       if (s.stap === 2 && !s.plaats) return fout('Kies eerst een stad.');
       if (s.stap === 3 && !s.dag) return fout('Kies eerst een dag.');
-      if (s.stap === 3 && !s.tijd) return fout('Kies nog een tijd.');
+      if (s.stap === 3 && !s.tijd) return fout('Kies een tijd.');
       if (s.stap === 2) tel('place', { plaats: s.plaats });
       if (s.stap === 3) tel('time', { plaats: s.plaats, dag: iso(s.dag), tijd: s.tijd });
     }
@@ -135,19 +135,19 @@ el.addEventListener('click', e => {
 });
 el.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, i = f.elements.email, m = i.value.trim();
-  if (!goed(m)) { i.classList.add('ongeldig'); i.setAttribute('aria-invalid', true); fout('Dit e-mailadres klopt niet.'); i.focus(); return; }
+  if (!goed(m)) { i.classList.add('ongeldig'); i.setAttribute('aria-invalid', true); fout('Vul een geldig e-mailadres in.'); i.focus(); return; }
   if (f.id === 'form') {
     s.email = m;
     if (!s.plaats) return naar(2); if (!s.dag || !s.tijd) return naar(3);
     tel('email'); tel('pay', { plaats: s.plaats, dag: iso(s.dag), tijd: s.tijd, aantal: s.personen, test: 'test', bedrag: totaal() });
     s.klaar = true; naar(5); return;
   }
-  if (!f.elements.ok.checked) return fout('Zet eerst het vinkje, anders mogen we je mailadres niet bewaren.');
+  if (!f.elements.ok.checked) return fout('Geef eerst toestemming om uw e-mailadres te bewaren.');
   try {
     const r = await fetch(SK.meting.replace(/\/t$/, '/mail'), { method: 'POST', credentials: 'omit', body: JSON.stringify({ email: m, ok: true, proef }) });
     if (!r.ok) throw 0; const { weg } = await r.json();
-    f.innerHTML = `<h2>Je hoort van ons</h2><p>We sturen je één mail als we opengaan. Bedenk je je? <a href="${basis}afmelden/?c=${encodeURIComponent(weg)}">Verwijder mijn mailadres</a>. Bewaar die link.</p>`;
-  } catch { fout('Dat lukte niet. Je mailadres is niet bewaard. Probeer het later nog eens.'); }
+    f.innerHTML = `<h2>Uw e-mailadres is bewaard</h2><p>U ontvangt één bericht als de kliniek opengaat. <a href="${basis}afmelden/?c=${encodeURIComponent(weg)}">E-mailadres verwijderen</a>. Bewaar deze link.</p>`;
+  } catch { fout('Het verzenden is niet gelukt. Uw e-mailadres is niet bewaard. Probeer het later opnieuw.'); }
 });
 tel('start');
 teken();

@@ -58,7 +58,7 @@ const bewaar = () => {
   teller();
 };
 const erbij = (id, n) => { mand[id] = Math.min(20, (mand[id] || 0) + n); bewaar(); };
-const gelukt = b => { b.dataset.tekst ||= b.textContent; b.textContent = 'Zit in je winkelwagen'; setTimeout(() => { b.textContent = b.dataset.tekst; }, 1800); };
+const gelukt = b => { b.dataset.tekst ||= b.textContent; b.textContent = 'Toegevoegd'; setTimeout(() => { b.textContent = b.dataset.tekst; }, 1800); };
 teller();
 alle('[data-koop]').forEach(b => b.addEventListener('click', () => {
   const p = SK.producten.find(x => x.slug === b.dataset.koop);
@@ -73,11 +73,11 @@ const regels = () => Object.entries(mand).map(([id, n]) => { const [s, o] = id.s
 const som = r => r.reduce((a, x) => a + x.n * x.p.prijs, 0);
 const geld = n => euro(Math.round(n * 100) / 100);
 const naam = x => x.p.naam + (x.o ? ', ' + esc(x.o).replace('Maat', 'maat') : '');
-const optel = r => `<p class="regel"><span>Verzenden in Nederland</span><span>${euro(SK.prijzen.verzending)}</span></p><p class="totaal"><span>Totaal</span><span>${geld(som(r) + SK.prijzen.verzending)}</span></p>`;
+const optel = r => `<p class="regel"><span>Verzendkosten</span><span>${euro(SK.prijzen.verzending)}</span></p><p class="totaal"><span>Totaal</span><span>${geld(som(r) + SK.prijzen.verzending)}</span></p>`;
 const toonMand = () => {
   const el = $('#mand'); if (!el) return; const r = regels();
-  if (!r.length) { el.innerHTML = `<p>Je winkelwagen is leeg.</p><p><a class="knop" href="${basis}webshop/">Naar de webshop</a></p>`; return; }
-  el.innerHTML = r.map(x => `<div class="mandregel"><a href="${basis}webshop/${x.p.slug}/">${naam(x)}</a><input type="number" min="1" max="20" value="${x.n}" aria-label="Aantal ${x.p.naam}" data-id="${esc(x.id)}"><b>${geld(x.n * x.p.prijs)}</b><button class="tekstknop" type="button" data-weg="${esc(x.id)}">Verwijder</button></div>`).join('')
+  if (!r.length) { el.innerHTML = `<p>Uw winkelwagen is leeg.</p><p><a class="knop" href="${basis}webshop/">Naar de webshop</a></p>`; return; }
+  el.innerHTML = r.map(x => `<div class="mandregel"><a href="${basis}webshop/${x.p.slug}/">${naam(x)}</a><input type="number" min="1" max="20" value="${x.n}" aria-label="Aantal ${x.p.naam}" data-id="${esc(x.id)}"><b>${geld(x.n * x.p.prijs)}</b><button class="tekstknop" type="button" data-weg="${esc(x.id)}">Verwijderen</button></div>`).join('')
     + '<div style="margin-top:1rem">' + optel(r) + `</div><p class="knoppen"><a class="knop" href="${basis}afrekenen/">Bestellen</a><a href="${basis}webshop/">Verder winkelen</a></p>`;
 };
 toonMand();
@@ -85,7 +85,7 @@ $('#mand')?.addEventListener('change', e => { const id = e.target.dataset.id; if
 $('#mand')?.addEventListener('click', e => { const id = e.target.dataset.weg; if (id) { delete mand[id]; bewaar(); toonMand(); } });
 if ($('#mand-overzicht')) {
   const r = regels();
-  $('#mand-overzicht').innerHTML = r.length ? r.map(x => `<p class="regel"><span>${x.n} × ${naam(x)}</span><span>${geld(x.n * x.p.prijs)}</span></p>`).join('') + optel(r) : '<p>Niets, je winkelwagen is leeg.</p>';
+  $('#mand-overzicht').innerHTML = r.length ? r.map(x => `<p class="regel"><span>${x.n} × ${naam(x)}</span><span>${geld(x.n * x.p.prijs)}</span></p>`).join('') + optel(r) : '<p>Geen producten.</p>';
 }
 
 /* tabs, venster, printen */
@@ -108,8 +108,8 @@ if (zr && zq) {
     const punten = p => w.every(x => (p.t + ' ' + p.o + ' ' + p.x).toLowerCase().includes(x)) ? w.reduce((a, x) => a + 20 * tel(p.t, x) + 5 * tel(p.o, x) + Math.min(5, tel(p.x, x)), 0) : 0;
     const r = ix.map(p => ({ p, s: punten(p) })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 12);
     zr.innerHTML = r.length
-      ? `<p>${r.length} ${r.length === 1 ? 'pagina' : 'pagina’s'} over “${esc(zq)}”.</p><ul class="nieuwslijst" style="padding:0">${r.map(({ p }) => `<li><a href="${basis}${p.u}"><b>${p.t}</b><span>${p.o}</span></a></li>`).join('')}</ul>`
-      : `<p>Niets gevonden over “${esc(zq)}”. Probeer een ander woord, of kijk bij de <a href="${basis}feiten-over-schurft/">feiten over schurft</a>.</p>`;
+      ? `<p>${r.length} ${r.length === 1 ? 'pagina' : 'pagina’s'} gevonden voor “${esc(zq)}”.</p><ul class="nieuwslijst" style="padding:0">${r.map(({ p }) => `<li><a href="${basis}${p.u}"><b>${p.t}</b><span>${p.o}</span></a></li>`).join('')}</ul>`
+      : `<p>Geen resultaten voor “${esc(zq)}”. Gebruik een ander zoekwoord of bekijk het <a href="${basis}feiten-over-schurft/">overzicht van informatie over schurft</a>.</p>`;
   });
 }
 
