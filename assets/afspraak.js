@@ -12,6 +12,9 @@ const s = {
   dag: null, tijd: null, maand: null, email: '', klaar: false,
 };
 const vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
+/* De eerste dag die te kiezen is: morgen, of eersteDag uit src/config.mjs als die later is. */
+const morgen = new Date(vandaag); morgen.setDate(morgen.getDate() + 1);
+const [ej, em, ed] = SK.eersteDag.split('-').map(Number), later = new Date(ej, em - 1, ed), eerste = later > morgen ? later : morgen;
 const einde = new Date(vandaag); einde.setDate(einde.getDate() + 42);
 /* Zelfde lijst als DICHT in dienst/meting.py. */
 const DICHT = ['12-25', '12-26', '01-01'];
@@ -53,17 +56,17 @@ ${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon t
   2: () => `<h1>Kies een stad</h1><fieldset style="display:block">${STEDEN.map(l => `<label class="optie"><input type="radio" name="plaats" value="${l.slug}" ${l.slug === s.plaats ? 'checked' : ''}><span><b>${l.naam}</b></span></label>`).join('')}</fieldset>${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">Verder</button>${terug(1)}</div>`,
 
   3: () => {
-    const begin = s.dag || new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + 1);
+    const begin = s.dag || eerste;
     const m = s.maand ||= new Date(begin.getFullYear(), begin.getMonth(), 1);
     const aantal = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), leeg = (m.getDay() + 6) % 7;
-    const vorige = m > vandaag, volgende = new Date(m.getFullYear(), m.getMonth() + 1, 1) <= einde;
+    const vorige = m > eerste, volgende = new Date(m.getFullYear(), m.getMonth() + 1, 1) <= einde;
     let dagen = '';
     for (let i = 1; i <= aantal; i++) {
-      const d = new Date(m.getFullYear(), m.getMonth(), i), mag = d > vandaag && d <= einde && !DICHT.includes(iso(d).slice(5));
+      const d = new Date(m.getFullYear(), m.getMonth(), i), mag = d >= eerste && d <= einde && !DICHT.includes(iso(d).slice(5));
       dagen += `<button type="button" data-dag="${iso(d)}" ${mag ? '' : 'disabled'} aria-pressed="${!!s.dag && iso(s.dag) === iso(d)}" aria-label="${lang(d)}">${i}</button>`;
     }
     const deel = (kop, a, b) => `<h3>${kop}</h3><div class="tijden">${tijden.filter(y => +y.slice(0, 2) >= a && +y.slice(0, 2) < b).map(y => `<button type="button" data-tijd="${y}" aria-pressed="${y === s.tijd}">${y}</button>`).join('')}</div>`;
-    return `<h1>Kies een dag en een tijd</h1>
+    return `<h1>Kies een dag en een tijd</h1>${eerste > morgen ? `<p>Eerste afspraak vanaf ${eerste.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })}.</p>` : ''}
 <div class="maand"><button type="button" data-maand="-1" aria-label="Vorige maand" ${vorige ? '' : 'disabled'}>‹</button><h2>${m.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}</h2><button type="button" data-maand="1" aria-label="Volgende maand" ${volgende ? '' : 'disabled'}>›</button></div>
 <div class="kalender">${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map(d => `<span>${d}</span>`).join('')}${'<i></i>'.repeat(leeg)}${dagen}</div>
 <div id="tijden" style="margin-top:1.4rem">${s.dag ? `<h2>${lang(s.dag)}</h2>${deel('Ochtend', 0, 12)}${deel('Middag', 12, 17)}${deel('Avond', 17, 24)}` : '<p>Kies eerst een dag. Daarna ziet u de tijden.</p>'}</div>
