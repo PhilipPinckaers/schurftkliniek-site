@@ -60,7 +60,6 @@ const S = {
   1: () => `<h1>Voor hoeveel personen?</h1><p>Het dermatoscopisch onderzoek duurt ${MIN} minuten en kost ${euro(P.test)} per persoon. U betaalt in de kliniek.</p>
 ${regels().map((r, i) => `<div class="persoon"><p class="regel"><span><b>Persoon ${i + 1}</b><br>${r[0]}</span><strong>${euro(r[1])}</strong></p>${i && i === s.personen - 1 ? `<button class="tekstknop" type="button" data-weg>Persoon ${i + 1} verwijderen</button>` : ''}</div>`).join('')}
 ${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon toevoegen</button>' : '<p>U kunt maximaal zes personen aanmelden.</p>'}
-<p class="let-op" style="margin-top:1.4rem">Onderzoek in de eerste vier weken na een behandeling tegen schurft is weinig zinvol. De huidafwijkingen zijn dan vaak nog zichtbaar. Neem contact op met uw huisarts als er na de laatste behandeling nieuwe plekjes ontstaan, als de jeuk na twee weken weer erger wordt of als de jeuk na vier weken niet over is.</p><p class="let-op">Onderzoek in de kliniek is niet mogelijk bij dikke korsten op de huid, een verminderde afweer, koorts, een ontstoken huid of een kind jonger dan twee jaar. Neem in die gevallen contact op met uw huisarts. Kinderen tot 18 jaar komen met een ouder of een andere volwassene.</p>
 <div class="knoppen"><button class="knop" type="button" data-naar="2">Verder</button></div>`,
 
   2: () => {
