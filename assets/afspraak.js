@@ -5,7 +5,7 @@
 const el = $('#afspraak'), zij = $('#keuze'), P = SK.prijzen;
 const TEST = 'Dermatoscopisch onderzoek op schurft', MIN = 20;
 const s = {
-  stap: 1, verst: 1, personen: 1,
+  stap: 1, verst: 1, plek: '', personen: 1,
   dag: null, tijd: null, maand: null, naam: '', email: '', telefoon: '', toestemming: false, id: '', poging: 0, bezig: false, klaar: false,
 };
 const vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
@@ -16,6 +16,9 @@ const [lj, lm, ld] = SK.laatsteDag.split('-').map(Number), slotdag = new Date(lj
 let einde = new Date(vandaag); einde.setDate(einde.getDate() + 42); if (slotdag < einde) einde = slotdag;
 /* Zelfde lijst als DICHT in dienst/meting.py. */
 const DICHT = ['12-25', '12-26', '01-01'];
+/* De gekozen locatie. De dienst slaat haar niet op: er is er nu één (docs/boeking.md). */
+const plek = () => SK.locaties.find(l => l.slug === s.plek);
+const plekadres = l => { const [straat, ...rest] = l.adres.split(', '); return `${esc(straat)}, <span class="heel">${esc(rest.join(', '))}</span>`; };
 const twee = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${twee(d.getMonth() + 1)}-${twee(d.getDate())}`;
 const lang = d => d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -57,7 +60,10 @@ const terug = n => `<button class="tekstknop" type="button" data-naar="${n}">Ter
 const melding = '<p class="fout" id="fout" role="alert" hidden></p>';
 
 const S = {
-  1: () => `<h1>Voor hoeveel personen?</h1><p>Het dermatoscopisch onderzoek duurt ${MIN} minuten en kost ${euro(P.test)} per persoon. U betaalt in de kliniek.</p>
+  1: () => `<h1 id="kop-locatie">Kies een locatie</h1>
+<div class="locatiekeuze" role="radiogroup" aria-labelledby="kop-locatie" aria-required="true">${SK.locaties.map(l => `<div class="locatie"><label><input type="radio" name="plek" value="${l.slug}"${l.slug === s.plek ? ' checked' : ''}><span><b>${esc(l.naam)}</b> ${plekadres(l)}</span></label>${l.route}</div>`).join('')}</div>
+${melding}<p class="meer-locaties">Meer locaties volgen.</p>
+<h2>Voor hoeveel personen?</h2><p>Het dermatoscopisch onderzoek duurt ${MIN} minuten en kost ${euro(P.test)} per persoon. U betaalt in de kliniek.</p>
 ${regels().map((r, i) => `<div class="persoon"><p class="regel"><span><b>Persoon ${i + 1}</b><br>${r[0]}</span><strong>${euro(r[1])}</strong></p>${i && i === s.personen - 1 ? `<button class="tekstknop" type="button" data-weg>Persoon ${i + 1} verwijderen</button>` : ''}</div>`).join('')}
 ${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon toevoegen</button>' : '<p>U kunt maximaal zes personen aanmelden.</p>'}
 <div class="knoppen"><button class="knop" type="button" data-naar="2">Verder</button></div>`,
@@ -88,14 +94,14 @@ ${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">
 <div class="overzicht" style="margin-top:1.4rem">
 <div><h2>Onderzoek <button class="tekstknop" type="button" data-naar="1">Wijzigen</button></h2>${regels().map((r, i) => `<p class="regel"><span>Persoon ${i + 1}: ${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}</div>
 <div><h2>Dag en tijd <button class="tekstknop" type="button" data-naar="2">Wijzigen</button></h2><p>${lang(s.dag)}, ${s.tijd}<br>${duur()} minuten</p></div>
-<div><h2>Adres</h2><p>${esc(SK.adres)}</p></div>
+<div><h2>Locatie</h2><p>${esc(plek().naam)}<br>${plekadres(plek())} ${plek().route}</p></div>
 <div><p class="totaal" style="padding:0"><span>Te betalen in de kliniek</span><span>${euro(totaal())}</span></p></div></div>
 <p style="margin-top:1.4rem">${esc(SK.door).replace(SK.telTekst, `<a href="tel:${SK.telefoon}">${SK.telTekst}</a>`)}</p>
 <div class="knoppen"><button class="knop" type="submit">Afspraak maken</button>${terug(2)}</div></form>`,
 
   4: () => `<h1>${proef ? 'TEST: u hebt geen echte afspraak' : 'Uw afspraak is gemaakt'}</h1>
 <div class="overzicht"><div><h2>Dag en tijd</h2><p>${lang(s.dag)}, ${s.tijd}<br>${duur()} minuten, ${s.personen} ${s.personen === 1 ? 'persoon' : 'personen'}</p></div>
-<div><h2>Adres</h2><p>${esc(SK.adres)}</p></div>
+<div><h2>Locatie</h2><p>${esc(plek().naam)}<br>${plekadres(plek())} ${plek().route}</p></div>
 <div><p class="totaal" style="padding:0"><span>Te betalen in de kliniek</span><span>${euro(totaal())}</span></p></div></div>
 <h2>Annuleren of verzetten</h2><p>Dit kan kosteloos tot 24 uur van tevoren. Bel <a href="tel:${SK.telefoon}">${SK.telTekst}</a>${SK.email ? ` of stuur een e-mail naar <a href="mailto:${SK.email}">${SK.email}</a>` : ''}.</p>
 <p><a href="${basis}voor-en-na-de-test/">Voorbereiding op het onderzoek</a></p>`,
@@ -103,7 +109,7 @@ ${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">
 
 function zijkant() {
   zij.hidden = s.stap >= 3;
-  zij.innerHTML = `<h2>Uw keuze</h2>${regels().map(r => `<p class="regel"><span>${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}<p>${esc(SK.adres)}</p><p>${s.dag ? lang(s.dag) + (s.tijd ? `, ${s.tijd}` : '') : duur() + ' minuten'}</p><p class="totaal" style="margin:0"><span>Totaal</span><span>${euro(totaal())}</span></p>`;
+  zij.innerHTML = `<h2>Uw keuze</h2>${regels().map(r => `<p class="regel"><span>${r[0]}</span><span>${euro(r[1])}</span></p>`).join('')}${plek() ? `<p>${esc(plek().naam)}<br>${plekadres(plek())}</p>` : ''}<p>${s.dag ? lang(s.dag) + (s.tijd ? `, ${s.tijd}` : '') : duur() + ' minuten'}</p><p class="totaal" style="margin:0"><span>Totaal</span><span>${euro(totaal())}</span></p>`;
 }
 let geprobeerd = false;
 function teken() {
@@ -117,7 +123,8 @@ const geldig = { naam: x => x.length > 1, email: x => /^[^\s@]+@[^\s@]+\.[^\s@]{
 const vraag = { naam: 'Vul uw naam in.', email: 'Vul een geldig e-mailadres in.', telefoon: 'Vul een geldig telefoonnummer in.' };
 
 el.addEventListener('input', e => {
-  const i = e.target; if (i.name === 'toestemming') { s.toestemming = i.checked; if (i.checked) $('#fout').hidden = true; return; }
+  const i = e.target; if (i.name === 'plek') { s.plek = i.value; zijkant(); $('#fout').hidden = true; return; }
+  if (i.name === 'toestemming') { s.toestemming = i.checked; if (i.checked) $('#fout').hidden = true; return; }
   if (!['naam', 'email', 'telefoon'].includes(i.name)) return;
   s[i.name] = i.value.trim();
   if (geldig[i.name](s[i.name])) { i.classList.remove('ongeldig'); i.removeAttribute('aria-invalid'); $('#fout').hidden = true; }
@@ -137,12 +144,13 @@ el.addEventListener('click', e => {
   else if (d.naar) {
     const n = +d.naar;
     if (n > s.stap) {
+      if (!plek()) { fout('Kies eerst een locatie.'); $('[name=plek]').focus({ preventScroll: true }); return; }
       if (s.stap === 1 && s.dag && !vrij(s.dag).includes(s.tijd)) s.tijd = null; // meer personen: past niet meer binnen de openingstijd
       if (s.stap === 1 && s.dag && !kan(s.dag)) s.dag = null;
       if (s.stap === 1) geprobeerd = false, bezet = null; // elke keer verse tijden
       if (s.stap === 2 && !s.dag) return fout('Kies eerst een dag.');
       if (s.stap === 2 && !s.tijd) return fout('Kies een tijd.');
-      if (s.stap === 2) tel('time', { plaats: SK.plek, dag: iso(s.dag), tijd: s.tijd });
+      if (s.stap === 2) tel('time', { plaats: s.plek, dag: iso(s.dag), tijd: s.tijd });
     }
     naar(n);
   }
@@ -164,7 +172,7 @@ el.addEventListener('submit', async e => {
   if (status === 409) { s.tijd = null; geprobeerd = false; bezet = null; naar(2); return fout('Deze tijd is niet meer beschikbaar. Kies een andere tijd.'); }
   if (status === 429) return fout(`De afspraak is niet gemaakt. Er zijn te veel aanvragen. Probeer het later opnieuw of bel ${SK.telTekst}.`);
   if (status !== 201) return fout(`Er is iets misgegaan. Uw afspraak is niet bevestigd. Probeer het opnieuw of bel ${SK.telTekst}.`);
-  tel('pay', { plaats: SK.plek, dag: iso(s.dag), tijd: s.tijd, aantal: s.personen, test: 'test', bedrag: totaal() });
+  tel('pay', { plaats: s.plek, dag: iso(s.dag), tijd: s.tijd, aantal: s.personen, test: 'test', bedrag: totaal() });
   s.klaar = true; s.id = ''; naar(4);
 });
 tel('start');
