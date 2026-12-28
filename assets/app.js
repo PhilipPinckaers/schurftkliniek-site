@@ -29,8 +29,6 @@ document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || !a.pathname.startsWith(new URL(basis, location.href).pathname)) return;
   const u = new URL(a.href); u.searchParams.set('b', herkomst); if (proef) u.searchParams.set('proef', '1'); a.href = u.href;
 }, true);
-/* Alleen voor bezoekers van een advertentie die zelf al zegt dat we nog niet open zijn (?v=b). */
-if (versieB) document.querySelector('.kop').insertAdjacentHTML('beforebegin', '<p class="melding">De kliniek is nog niet open.</p>');
 /* Het adres in de balk blijft schoon. */
 if (zoekdeel.has('b')) { const u = new URL(location.href); u.searchParams.delete('b'); u.searchParams.delete('proef'); history.replaceState(null, '', u); }
 
@@ -49,6 +47,7 @@ if (matchMedia('(max-width:640px)').matches) alle('.voet-blok').forEach(d => { d
 const lees = () => { try { return JSON.parse(localStorage.getItem('sk-mand')) || {}; } catch { return {}; } };
 const mand = lees();
 const teller = () => {
+  if (!$('.mand-link')) return;
   const n = Object.values(mand).reduce((a, b) => a + b, 0), b = $('.mand-aantal');
   b.hidden = !n; b.textContent = n;
   $('.mand-link').setAttribute('aria-label', `Winkelwagen, ${n} ${n === 1 ? 'product' : 'producten'}`);
