@@ -27,7 +27,27 @@ function tel(stap, extra = {}) {
 if (vanBuiten && !zoekdeel.has('b')) tel('landing');
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || !a.pathname.startsWith(new URL(basis, location.href).pathname)) return;
-  const u = new URL(a.href); u.searchParams.set('b', herkomst); if (proef) u.searchParams.set('proef', '1'); a.href = u.href;
+  const u = new URL(a.href); if (u.pathname !== location.pathname) tel('next');
+  u.searchParams.set('b', herkomst); if (proef) u.searchParams.set('proef', '1'); a.href = u.href;
+}, true);
+/* Ook het zoekveld gaat naar een andere pagina: de herkomst reist mee zoals in een link. */
+document.addEventListener('submit', e => {
+  const f = e.target; if (!f.matches('form.zoek')) return;
+  if (new URL(f.action).pathname !== location.pathname) tel('next');
+  for (const [n, w] of [['b', herkomst], ...(proef ? [['proef', '1']] : [])]) { const i = f.elements[n] || document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = w; f.append(i); }
+});
+/* Lezen: per geopende pagina hooguit één tel van elk, los van elkaar en zonder welke pagina het was.
+   De seconden lopen alleen als de pagina in beeld is. De helft telt pas als de bezoeker zelf schuift. */
+let gelezen = 0;
+const klok = setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  gelezen++; if (gelezen === 10) tel('read10'); if (gelezen === 30) { tel('read30'); clearInterval(klok); }
+}, 1000);
+addEventListener('scroll', () => { const ruimte = document.documentElement.scrollHeight - innerHeight; if (ruimte > 0 && scrollY >= ruimte / 2) tel('half'); }, { passive: true });
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]'); if (!a) return;
+  if (a.getAttribute('href') === 'tel:' + SK.telefoon) tel('phone'); // niet het nummer van een GGD
+  else if (a.matches('.route')) tel('route');
 }, true);
 /* Het adres in de balk blijft schoon. */
 if (zoekdeel.has('b')) { const u = new URL(location.href); u.searchParams.delete('b'); u.searchParams.delete('proef'); history.replaceState(null, '', u); }
