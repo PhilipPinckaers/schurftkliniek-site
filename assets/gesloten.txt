@@ -1,0 +1,1 @@
+publiceer.sh stopt zolang dit bestand op de live site staat.
