@@ -18,6 +18,8 @@ const herkomst = (() => {
   return /(^|\.)(google|bing|duckduckgo|ecosia|yahoo|startpage|qwant)\./.test(new URL(document.referrer).hostname) ? 'organic' : 'other';
 })();
 const proef = zoekdeel.get('proef') === '1' || navigator.webdriver ? 1 : 0;
+/* Bezwaar tegen de opname (privacybeleid): reist mee in de links, er wordt niets bewaard. */
+const opnameUit = zoekdeel.get('opname') === 'uit';
 const geteld = new Set();
 function tel(stap, extra = {}) {
   if (!SK.meting || geteld.has(stap)) return; geteld.add(stap);
@@ -28,13 +30,13 @@ if (vanBuiten && !zoekdeel.has('b')) tel('landing');
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || !a.pathname.startsWith(new URL(basis, location.href).pathname)) return;
   const u = new URL(a.href); if (u.pathname !== location.pathname) tel('next');
-  u.searchParams.set('b', herkomst); if (proef) u.searchParams.set('proef', '1'); a.href = u.href;
+  u.searchParams.set('b', herkomst); if (proef) u.searchParams.set('proef', '1'); if (opnameUit) u.searchParams.set('opname', 'uit'); a.href = u.href;
 }, true);
 /* Ook het zoekveld gaat naar een andere pagina: de herkomst reist mee zoals in een link. */
 document.addEventListener('submit', e => {
   const f = e.target; if (!f.matches('form.zoek')) return;
   if (new URL(f.action).pathname !== location.pathname) tel('next');
-  for (const [n, w] of [['b', herkomst], ...(proef ? [['proef', '1']] : [])]) { const i = f.elements[n] || document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = w; f.append(i); }
+  for (const [n, w] of [['b', herkomst], ...(proef ? [['proef', '1']] : []), ...(opnameUit ? [['opname', 'uit']] : [])]) { const i = f.elements[n] || document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = w; f.append(i); }
 });
 /* Lezen: per geopende pagina hooguit één tel van elk, los van elkaar en zonder welke pagina het was.
    De seconden lopen alleen als de pagina in beeld is. De helft telt pas als de bezoeker zelf schuift. */

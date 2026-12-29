@@ -1,6 +1,7 @@
 'use strict';
 /* De gegevens gaan pas bij "Afspraak maken" naar de afsprakendienst (SK.dienst) en nergens anders heen.
    De teller (tel() in app.js) krijgt alleen de stap, zonder naam, mailadres, telefoonnummer of kenmerk van de bezoeker. */
+window.opnameStoptOpTijd = true; // opname.js begint alleen als dit bestand de keuzes afschermt en de opname stopt
 (() => {
 const el = $('#afspraak'), zij = $('#keuze'), P = SK.prijzen;
 const TEST = 'Dermatoscopisch onderzoek op schurft', MIN = 20;
@@ -43,6 +44,7 @@ const regels = () => Array.from({ length: s.personen }, () => [TEST, P.test]);
 const totaal = () => s.personen * P.test;
 
 function naar(n, uitGeschiedenis) {
+  if (n >= 3) window.stopOpname?.(); // vóór de stap met persoonlijke gegevens stopt de opname, ook na terugkeren
   s.stap = n; s.verst = Math.max(s.verst, n);
   if (!uitGeschiedenis) history.pushState({ stap: n }, '', '#stap-' + n);
   teken();
@@ -64,8 +66,8 @@ const S = {
 <div class="locatiekeuze" role="radiogroup" aria-labelledby="kop-locatie" aria-required="true">${SK.locaties.map(l => `<div class="locatie"><label><input type="radio" name="plek" value="${l.slug}"${l.slug === s.plek ? ' checked' : ''}><span><b>${esc(l.naam)}</b> ${plekadres(l)}</span></label>${l.route}</div>`).join('')}</div>
 ${melding}<p class="meer-locaties">Meer locaties volgen.</p>
 <h2>Voor hoeveel personen?</h2><p>Het dermatoscopisch onderzoek duurt ${MIN} minuten en kost ${euro(P.test)} per persoon. U betaalt in de kliniek.</p>
-${regels().map((r, i) => `<div class="persoon"><p class="regel"><span><b>Persoon ${i + 1}</b><br>${r[0]}</span><strong>${euro(r[1])}</strong></p>${i && i === s.personen - 1 ? `<button class="tekstknop" type="button" data-weg>Persoon ${i + 1} verwijderen</button>` : ''}</div>`).join('')}
-${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon toevoegen</button>' : '<p>U kunt maximaal zes personen aanmelden.</p>'}
+<div data-geen-opname>${regels().map((r, i) => `<div class="persoon"><p class="regel"><span><b>Persoon ${i + 1}</b><br>${r[0]}</span><strong>${euro(r[1])}</strong></p>${i && i === s.personen - 1 ? `<button class="tekstknop" type="button" data-weg>Persoon ${i + 1} verwijderen</button>` : ''}</div>`).join('')}
+${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon toevoegen</button>' : '<p>U kunt maximaal zes personen aanmelden.</p>'}</div>
 <div class="knoppen"><button class="knop" type="button" data-naar="2">Verder</button></div>`,
 
   2: () => {
@@ -82,9 +84,9 @@ ${s.personen < 6 ? '<button class="knop rand" type="button" data-erbij>Persoon t
     if (!bezet) return `<h1>Kies een dag en een tijd</h1>${laadt ? '<p>De beschikbare tijden worden geladen.</p>' : `<p class="fout" role="alert">De beschikbare tijden kunnen nu niet worden geladen. U kunt nu geen afspraak maken. Probeer het later opnieuw of bel ${SK.telTekst}.</p>`}${melding}<div class="knoppen">${laadt ? '' : '<button class="knop" type="button" data-laad>Opnieuw proberen</button>'}${terug(1)}</div>`;
     if (eerste > einde) return `<h1>Kies een dag en een tijd</h1><p>Er zijn geen dagen beschikbaar.</p>${melding}<div class="knoppen">${terug(1)}</div>`;
     return `<h1>Kies een dag en een tijd</h1>${eerste > morgen ? `<p>Eerste afspraak vanaf ${eerste.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })}.</p>` : ''}
-<div class="maand"><button type="button" data-maand="-1" aria-label="Vorige maand" ${vorige ? '' : 'disabled'}>‹</button><h2>${m.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}</h2><button type="button" data-maand="1" aria-label="Volgende maand" ${volgende ? '' : 'disabled'}>›</button></div>
+<div data-geen-opname><div class="maand"><button type="button" data-maand="-1" aria-label="Vorige maand" ${vorige ? '' : 'disabled'}>‹</button><h2>${m.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}</h2><button type="button" data-maand="1" aria-label="Volgende maand" ${volgende ? '' : 'disabled'}>›</button></div>
 <div class="kalender">${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map(d => `<span>${d}</span>`).join('')}${'<i></i>'.repeat(leeg)}${dagen}</div>
-<div id="tijden" style="margin-top:1.4rem">${s.dag ? `<h2>${lang(s.dag)}</h2>${deel('Ochtend', 0, 12)}${deel('Middag', 12, 17)}${deel('Avond', 17, 24)}` : '<p>Kies eerst een dag. Daarna ziet u de tijden.</p>'}</div>
+<div id="tijden" style="margin-top:1.4rem">${s.dag ? `<h2>${lang(s.dag)}</h2>${deel('Ochtend', 0, 12)}${deel('Middag', 12, 17)}${deel('Avond', 17, 24)}` : '<p>Kies eerst een dag. Daarna ziet u de tijden.</p>'}</div></div>
 ${melding}<div class="knoppen"><button class="knop" type="button" data-naar="3">Verder</button>${terug(1)}</div>`;
   },
 
