@@ -91,3 +91,6 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:1rem}fieldset:disabled{opa
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.melding,.kop,.voet,.plak,.kruimels,.cta-blok,.knop{display:none!important}}
 @media(max-width:480px){#inhoud .gegevens{grid-template-columns:1fr;gap:0}#inhoud .gegevens dd{margin:0 0 .7rem;overflow-wrap:anywhere}}
+
+/* Drie stappen op de voorpagina als er geen afspraak te maken is. */
+@media(min-width:921px){.stappen:not(:has(li:nth-child(4))){grid-template-columns:repeat(3,1fr)}}
